@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduSched — Study Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- LANDING VIEW — fits viewport (no scroll) -->
+  <main id="landingView" class="page page--visible" aria-hidden="false">
+    <div class="landing-inner">
+      <!-- Inline SVG logo (purple theme) -->
+      <div class="logo-wrap" aria-hidden="true">
+        <svg width="120" height="120" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7b2cbf"/>
+              <stop offset="1" stop-color="#5a189a"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="10" width="52" height="36" rx="4" fill="url(#g1)" stroke="#371b58" stroke-width="1.5"/>
+          <path d="M18 20h28" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M18 28h20" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M18 36h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h1 class="landing-title">EduSched</h1>
+      <p class="landing-tag">Organize • Focus • Achieve</p>
+      <p class="landing-desc">
+        EduSched creates personalized daily study plans from your courses, assignments, quizzes and projects.
+        Add items, set priorities and deadlines — the app will generate your study blocks.
+      </p>
+
+      <!-- Auth card -->
+      <div class="auth-card">
+        <input id="email" type="email" placeholder="Email" autocomplete="username">
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+
+        <div class="auth-row">
+          <button id="loginBtn" class="btn primary">Login</button>
+          <button id="registerBtn" class="btn outline">Register</button>
+        </div>
+
+        <button id="resetPasswordLink" class="forgot">Forgot / Reset password</button>
+      </div>
+      
+      <!-- Theme toggle on landing page -->
+      <div style="margin-top: 20px; text-align: center;">
+        <button class="theme-toggle btn small ghost" title="Toggle theme">☀️ Light</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW — separate, scrollable -->
+  <main id="dashboardView" class="page page--hidden" aria-hidden="true">
+    <!-- Fixed opaque topbar — nothing sits under it -->
+    <header id="topbar" class="topbar" role="banner">
+      <div class="top-left">
+        <!-- small logo + name -->
+        <svg width="40" height="40" viewBox="0 0 64 64" class="top-logo" aria-hidden="true">
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7b2cbf"/>
+              <stop offset="1" stop-color="#5a189a"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="10" width="52" height="36" rx="4" fill="url(#g2)" stroke="#371b58" stroke-width="1.2"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-name">EduSched</div>
+          <div class="brand-sub">Study Planner</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <!-- Theme toggle on dashboard -->
+        <button class="theme-toggle btn small ghost" title="Toggle theme">☀️ Light</button>
+      </div>
+    </header>
+
+    <!-- Dashboard content container -->
+    <div class="dashboard-wrap">
+      <section class="intro">
+        <p class="intro-text">Welcome — use the panels below to add Courses, Assignments, Quizzes and Projects. Generate your daily study schedule when ready.</p>
+      </section>
+
+      <section class="grid">
+        <!-- COURSES -->
+        <section class="card">
+          <div class="card-head">
+            <h3>Courses</h3>
+            <p class="card-desc">Create courses (name + credits).</p>
+          </div>
+
+          <div class="card-body">
+            <input id="course-name" placeholder="Course name">
+            <input id="course-credit" type="number" min="1" placeholder="Credits">
+            <input id="course-desc" placeholder="Short description (optional)">
+            <div class="card-actions">
+              <button id="add-course" class="btn primary small">Add Course</button>
+              <button id="clear-courses" class="btn ghost small">Clear All</button>
+            </div>
+
+            <table id="courses-table" class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Credits</th>
+                  <th>Description</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ASSIGNMENTS -->
+        <section class="card">
+          <div class="card-head">
+            <h3>Assignments</h3>
+            <p class="card-desc">Add tasks tied to courses.</p>
+          </div>
+
+          <div class="card-body">
+            <select id="assignment-course">
+              <option value="">Select course</option>
+            </select>
+            <input id="assignment-title" placeholder="Assignment title">
+            <div class="inline-row">
+              <input id="assignment-deadline" type="date">
+              <input id="assignment-time" type="time">
+            </div>
+            <div class="priority-selector">
+              <label>Priority:</label>
+              <div class="priority-stars" id="assignment-priority">
+                <span data-value="1">★</span>
+                <span data-value="2">★</span>
+                <span data-value="3">★</span>
+                <span data-value="4">★</span>
+                <span data-value="5">★</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button id="add-assignment" class="btn primary small">Add Assignment</button>
+              <button id="clear-assignments" class="btn ghost small">Clear All</button>
+            </div>
+
+            <table id="assignments-table" class="table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Title</th>
+                  <th>Deadline</th>
+                  <th>Pri</th>
+                  <th>Time</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- QUIZZES -->
+        <section class="card">
+          <div class="card-head">
+            <h3>Quizzes</h3>
+            <p class="card-desc">Quick quiz entries (date + weight).</p>
+          </div>
+
+          <div class="card-body">
+            <select id="quiz-course">
+              <option value="">Select course</option>
+            </select>
+            <input id="quiz-title" placeholder="Quiz title">
+            <div class="inline-row">
+              <input id="quiz-deadline" type="date">
+              <input id="quiz-time" type="time">
+            </div>
+            <input id="quiz-weight" type="number" min="0" max="100" placeholder="Weight (%)">
+            <div class="card-actions">
+              <button id="add-quiz" class="btn primary small">Add Quiz</button>
+              <button id="clear-quizzes" class="btn ghost small">Clear All</button>
+            </div>
+
+            <table id="quizzes-table" class="table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Title</th>
+                  <th>Date</th>
+                  <th>Weight</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="card">
+          <div class="card-head">
+            <h3>Projects</h3>
+            <p class="card-desc">Longer-term projects (deadline + progress).</p>
+          </div>
+
+          <div class="card-body">
+            <select id="project-course">
+              <option value="">Select course</option>
+            </select>
+            <input id="project-title" placeholder="Project title">
+            <div class="inline-row">
+              <input id="project-deadline" type="date">
+              <input id="project-progress" type="number" min="0" max="100" placeholder="Progress %">
+            </div>
+            <div class="card-actions">
+              <button id="add-project" class="btn primary small">Add Project</button>
+              <button id="clear-projects" class="btn ghost small">Clear All</button>
+            </div>
+
+            <table id="projects-table" class="table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Title</th>
+                  <th>Deadline</th>
+                  <th>Prog</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CALENDAR (wide card) -->
+        <section class="card wide">
+          <div class="card-head">
+            <h3>Daily Schedule</h3>
+            <p class="card-desc">Generated study blocks from your assignments, quizzes and project milestones.</p>
+          </div>
+
+          <div class="card-body">
+            <div class="actions-row">
+              <button id="generate-schedule" class="btn primary small">Generate Schedule</button>
+              <button id="clear-schedule" class="btn ghost small">Clear</button>
+            </div>
+
+            <div id="calendar" class="calendar">
+              <div class="empty-calendar">
+                <p>No schedule generated yet. Click "Generate Schedule" to create study blocks.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- logout area + message + footer -->
+      <section class="bottom-area">
+        <p class="done-msg">All done — review and refine your schedule regularly.</p>
+        <div class="bottom-row">
+          <button id="logoutBtn" class="btn danger">Logout</button>
+        </div>
+      </section>
+
+      <footer class="footer">© 2025 EduSched — All rights reserved.</footer>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
